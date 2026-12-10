@@ -1,0 +1,265 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StellarWeather</title>
+
+    <link rel="stylesheet" href="/style.css">
+    <script src="/script.js" defer></script>
+</head>
+
+<body th:class="${theme}">
+
+    <div class="container">
+
+        <header class="header">
+            <h1>🌌 StellarWeather</h1>
+            <p>Your Personal Weather Dashboard</p>
+        </header>
+
+        <!-- Search -->
+        <form action="/weather" method="get" class="search-box">
+            <input
+                type="text"
+                name="city"
+                placeholder="Search for a city..."
+                th:value="${city}"
+                required
+            >
+            <button type="submit">Search Weather</button>
+        </form>
+
+        <!-- Recent Searches -->
+        <section class="history-section">
+
+            <div class="history-heading">
+                <h2>🕘 Recent Searches</h2>
+                <button type="button" id="clear-history">
+                    Clear History
+                </button>
+            </div>
+
+            <div id="history-list" class="history-list">
+                <p class="empty-history">Loading history...</p>
+            </div>
+
+        </section>
+
+        <!-- Current Weather -->
+        <section th:if="${weather != null}" class="current-section">
+
+            <div class="weather-card">
+
+                <div class="weather-location">
+                    <span>WEATHER IN</span>
+                    <h2 th:text="${weather.city}">Chennai</h2>
+                </div>
+
+                <div class="main-icon" th:text="${icon}">☀️</div>
+
+                <p class="condition" th:text="${description}">
+                    Clear Sky
+                </p>
+
+                <div class="temperature">
+                    <span th:text="${weather.temperature_2m}">30</span>°
+                </div>
+
+                <p class="feels-like">
+                    Feels like
+                    <span th:text="${weather.apparent_temperature}">32</span>°C
+                </p>
+
+            </div>
+
+            <!-- Weather Details -->
+            <div class="details">
+
+                <div class="detail-card">
+                    <span class="detail-icon">💧</span>
+                    <p>Humidity</p>
+                    <h3>
+                        <span th:text="${weather.relative_humidity_2m}">56</span>%
+                    </h3>
+                </div>
+
+                <div class="detail-card">
+                    <span class="detail-icon">💨</span>
+                    <p>Wind Speed</p>
+                    <h3>
+                        <span th:text="${weather.wind_speed_10m}">13</span>
+                        km/h
+                    </h3>
+                </div>
+
+                <div class="detail-card">
+                    <span class="detail-icon">🌤️</span>
+                    <p>Condition</p>
+                    <h3 th:text="${description}">Clear Sky</h3>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- City Not Found -->
+        <div
+            th:if="${weather == null and city != null}"
+            class="error-card"
+        >
+            <h2>City Not Found 😕</h2>
+            <p>Please enter a valid city name.</p>
+        </div>
+
+        <!-- Hourly Forecast -->
+        <section
+            class="hourly-section"
+            th:if="${hourlyForecast != null and !hourlyForecast.isEmpty()}"
+        >
+
+            <div class="section-heading">
+                <div>
+                    <h2>⏰ 24-Hour Forecast</h2>
+                    <p>Weather changes throughout the day</p>
+                </div>
+            </div>
+
+            <!-- Temperature Chart -->
+            <div class="chart-card">
+
+                <h3>🌡️ Temperature Trend</h3>
+
+                <div class="temperature-chart">
+
+                    <div
+                        class="chart-column"
+                        th:each="hour : ${hourlyForecast}"
+                    >
+
+                        <span
+                            class="chart-temperature"
+                            th:text="${#numbers.formatDecimal(hour.temperature, 1, 1)} + '°'"
+                        >
+                            30°
+                        </span>
+
+                        <div class="chart-bar-area">
+
+                            <div
+                                class="chart-bar"
+                                th:style="'height:' + ${hour.barHeight} + 'px'"
+                            ></div>
+
+                        </div>
+
+                        <span
+                            class="chart-time"
+                            th:text="${hour.time.substring(11,16)}"
+                        >
+                            12:00
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Hourly Cards -->
+            <div class="hourly-container">
+
+                <div
+                    class="hourly-card"
+                    th:each="hour : ${hourlyForecast}"
+                >
+
+                    <p class="hourly-time"
+                       th:text="${hour.time.substring(11,16)}">
+                        12:00
+                    </p>
+
+                    <div class="hourly-icon" th:text="${hour.icon}">
+                        ☀️
+                    </div>
+
+                    <h3>
+                        <span th:text="${hour.temperature}">30</span>°C
+                    </h3>
+
+                    <p class="hourly-detail">
+                        💧
+                        <span th:text="${hour.humidity}">56</span>%
+                    </p>
+
+                    <p class="hourly-detail">
+                        💨
+                        <span th:text="${hour.windSpeed}">10</span> km/h
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Five-Day Forecast -->
+        <section
+            class="forecast-section"
+            th:if="${forecast != null and !forecast.isEmpty()}"
+        >
+
+            <div class="section-heading">
+                <div>
+                    <h2>📅 5-Day Forecast</h2>
+                    <p>Plan your next five days</p>
+                </div>
+            </div>
+
+            <div class="forecast-container">
+
+                <div
+                    class="forecast-card"
+                    th:each="day : ${forecast}"
+                >
+
+                    <h3 th:text="${day.date}">Date</h3>
+
+                    <div class="forecast-icon" th:text="${day.icon}">
+                        ☀️
+                    </div>
+
+                    <p class="forecast-description"
+                       th:text="${day.description}">
+                        Clear Sky
+                    </p>
+
+                    <div class="forecast-temperatures">
+
+                        <span class="max-temp">
+                            <strong th:text="${day.maxTemp}">30</strong>°
+                        </span>
+
+                        <span class="min-temp">
+                            <span th:text="${day.minTemp}">24</span>°
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer>
+            <p>🌌 StellarWeather | Made with ☁️</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
